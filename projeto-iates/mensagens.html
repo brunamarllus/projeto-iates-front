@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Luxo - Mensagens</title>
+    <link rel="shortcut icon" href="images/barco2.png" type="image/x-icon" />
+    <link rel="stylesheet" href="css/default.css" />
+    <style>
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+      }
+      table, th, td {
+        border: 1px solid #ccc;
+      }
+      th {
+        background-color: #f2f2f2;
+        padding: 12px;
+        text-align: left;
+        font-weight: bold;
+      }
+      td {
+        padding: 12px;
+      }
+      tr.nao-visualizada {
+        font-weight: bold;
+        background-color: #fffacd;
+      }
+      tr.visualizada {
+        font-weight: normal;
+      }
+      tr:hover {
+        background-color: #f5f5f5;
+      }
+      .mensagens {
+        margin: 20px 0;
+      }
+      .sem-mensagens {
+        text-align: center;
+        padding: 20px;
+        color: #666;
+      }
+      .acoes {
+        display: flex;
+        gap: 10px;
+      }
+      .btn-acao {
+        padding: 6px 12px;
+        font-size: 12px;
+        border: 1px solid #999;
+        background-color: #f0f0f0;
+        cursor: pointer;
+        border-radius: 4px;
+        transition: background-color 0.3s;
+      }
+      .btn-acao:hover {
+        background-color: #e0e0e0;
+      }
+      .btn-visualizar {
+        background-color: #4CAF50;
+        color: white;
+        border: 1px solid #45a049;
+      }
+      .btn-visualizar:hover {
+        background-color: #45a049;
+      }
+      .btn-excluir {
+        background-color: #f44336;
+        color: white;
+        border: 1px solid #da190b;
+      }
+      .btn-excluir:hover {
+        background-color: #da190b;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="page">
+    <header>
+      <div id="title">
+        <img src="images/barco1.png" alt="ícone de barco" />
+        <div class="headtitle">
+          <h1>Luxo</h1>
+          <h2>Aluguel de iates</h2>
+        </div>
+      </div>
+
+      <nav>
+        <ul class="navmenu">
+          <li><a href="index.html">Página inicial</a></li>
+          <li><a href="aluguel.html">Aluguel de iates</a></li>
+          <li><a href="destinos.html">Destinos</a></li>
+          <li><a href="tripulacao.html">Tripulação</a></li>
+          <li><a href="contato.html">Contato</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <div class="pagtitle">
+        <div class="bgtitle"></div>
+        <h2>Mensagens Recebidas</h2>
+      </div>
+
+      <section class="mensagens">
+        <div id="listaMensagens"></div>
+      </section>
+
+      <div class="buttons">
+        <button type="button" id="btnAtualizar" class="button">Atualizar</button>
+        <button type="button" id="btnSair" class="button">Sair</button>
+      </div>
+    </main>
+    </div>
+
+    <footer>
+      <p>© 2023 por Luxo aluguel de iates</p>
+    </footer>
+
+    <script src="js/jquery-3.6.4.min.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+      // Função para obter mensagens visualizadas do localStorage
+      function obterVisualizadas() {
+        var visualizadas = localStorage.getItem('mensagensVisualizadas');
+        return visualizadas ? JSON.parse(visualizadas) : [];
+      }
+
+      // Função para salvar mensagens visualizadas no localStorage
+      function salvarVisualizadas(visualizadas) {
+        localStorage.setItem('mensagensVisualizadas', JSON.stringify(visualizadas));
+      }
+
+      // Função para obter todas as mensagens armazenadas localmente
+      function obterMensagensLocais() {
+        var mensagensLocal = localStorage.getItem('mensagensRecebidas');
+        return mensagensLocal ? JSON.parse(mensagensLocal) : [];
+      }
+
+      // Função para salvar mensagens localmente
+      function salvarMensagensLocais(mensagens) {
+        localStorage.setItem('mensagensRecebidas', JSON.stringify(mensagens));
+      }
+
+      // Função para atualizar a lista de mensagens
+      function atualizarListaMensagens() {
+        // Obter mensagens da API
+        var mensagensAPI = obterMensagens();
+        var mensagensLocais = obterMensagensLocais();
+        var visualizadas = obterVisualizadas();
+
+        // Mesclar mensagens (novas + antigas)
+        var todasMensagens = mensagensAPI.length > 0 ? mensagensAPI : mensagensLocais;
+
+        // Salvar mensagens localmente
+        if (mensagensAPI.length > 0) {
+          salvarMensagensLocais(mensagensAPI);
+        }
+
+        // Renderizar tabela
+        if (todasMensagens.length > 0) {
+          var html = '<table>';
+          html += '<tr><th>Nome</th><th>E-mail</th><th>Mensagem</th><th>Ações</th></tr>';
+
+          todasMensagens.forEach(function(msg, index) {
+            var foiVisualizada = visualizadas.indexOf(index) !== -1;
+            var classe = foiVisualizada ? 'visualizada' : 'nao-visualizada';
+            
+            html += '<tr class="' + classe + '" data-index="' + index + '">';
+            html += '<td>' + msg.nome + '</td>';
+            html += '<td>' + msg.email + '</td>';
+            html += '<td>' + msg.mensagem + '</td>';
+            html += '<td>';
+            html += '<div class="acoes">';
+            
+            // Botão Mensagem Visualizada (só mostrar se não foi visualizada)
+            if (!foiVisualizada) {
+              html += '<button type="button" class="btn-acao btn-visualizar" data-index="' + index + '">Visualizada</button>';
+            }
+            
+            html += '<button type="button" class="btn-acao btn-excluir" data-index="' + index + '">Excluir</button>';
+            html += '</div>';
+            html += '</td>';
+            html += '</tr>';
+          });
+
+          html += '</table>';
+          $('#listaMensagens').html(html);
+
+          // Evento dos botões Visualizar
+          $('.btn-visualizar').click(function(e) {
+            e.stopPropagation();
+            var index = $(this).data('index');
+            
+            if (confirm('Deseja marcar esta mensagem como visualizada?')) {
+              var visualizadas = obterVisualizadas();
+              
+              if (visualizadas.indexOf(index) === -1) {
+                visualizadas.push(index);
+                salvarVisualizadas(visualizadas);
+              }
+              
+              // Atualizar a linha
+              var linha = $('tr[data-index="' + index + '"]');
+              linha.removeClass('nao-visualizada').addClass('visualizada');
+              $(this).parent().html('<button type="button" class="btn-acao btn-excluir" data-index="' + index + '">Excluir</button>');
+              
+              // Re-adicionar evento do botão excluir
+              $('.btn-excluir').click(function(e) {
+                excluirMensagem(e, index);
+              });
+            }
+          });
+
+          // Evento dos botões Excluir
+          $('.btn-excluir').click(function(e) {
+            excluirMensagem(e, $(this).data('index'));
+          });
+
+        } else {
+          $('#listaMensagens').html('<p class="sem-mensagens">Nenhuma mensagem recebida</p>');
+        }
+      }
+
+      // Função para excluir mensagem
+      function excluirMensagem(e, index) {
+        e.stopPropagation();
+        
+        if (confirm('Deseja excluir esta mensagem?')) {
+          var mensagens = obterMensagensLocais();
+          mensagens.splice(index, 1);
+          salvarMensagensLocais(mensagens);
+          
+          // Atualizar visualizadas também
+          var visualizadas = obterVisualizadas();
+          visualizadas = visualizadas.filter(function(i) {
+            return i !== index;
+          });
+          salvarVisualizadas(visualizadas);
+          
+          atualizarListaMensagens();
+        }
+      }
+
+      $(document).ready(function() {
+        // Carregar e exibir mensagens na inicialização
+        atualizarListaMensagens();
+
+        // Botão de atualizar
+        $('#btnAtualizar').click(function() {
+          atualizarListaMensagens();
+          alert('Mensagens atualizadas!');
+        });
+
+        // Botão de sair
+        $('#btnSair').click(function() {
+          window.location.href = 'admin.html';
+        });
+      });
+    </script>
+  </body>
+</html>

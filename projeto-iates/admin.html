@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Luxo - Administrador</title>
+    <link rel="shortcut icon" href="images/barco2.png" type="image/x-icon" />
+    <link rel="stylesheet" href="css/default.css" />
+  </head>
+
+  <body>
+    <div class="page">
+    <header>
+      <div id="title">
+        <img src="images/barco1.png" alt="ícone de barco" />
+        <div class="headtitle">
+          <h1>Luxo</h1>
+          <h2>Aluguel de iates</h2>
+        </div>
+      </div>
+
+      <nav>
+        <ul class="navmenu">
+          <li><a href="index.html">Página inicial</a></li>
+          <li><a href="aluguel.html">Aluguel de iates</a></li>
+          <li><a href="destinos.html">Destinos</a></li>
+          <li><a href="tripulacao.html">Tripulação</a></li>
+          <li><a href="contato.html">Contato</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <div class="pagtitle">
+        <div class="bgtitle"></div>
+        <h2>Administrador</h2>
+      </div>
+
+      <form>
+        <div class="entry">
+          <label for="emailAdmin">E-mail</label>
+          <input type="email" id="emailAdmin" />
+        </div>
+
+        <div class="entry">
+          <label for="senhaAdmin">Senha</label>
+          <input type="password" id="senhaAdmin" />
+        </div>
+      </form>
+
+      <div class="buttons">
+        <button type="button" id="btnLogin" class="button">Entrar</button>
+      </div>
+
+      <div id="mensagemErro" style="display:none; color:red; text-align:center; margin-top:20px;"></div>
+    </main>
+    </div>
+
+    <footer>
+      <p>© 2023 por Luxo aluguel de iates</p>
+    </footer>
+
+    <script src="js/jquery-3.6.4.min.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+      $(document).ready(function() {
+        $('#btnLogin').click(function() {
+          // Obter valores dos campos do formulário
+          var email = $('#emailAdmin').val();
+          var senha = $('#senhaAdmin').val();
+
+          // Criar objeto de login
+          var objLoginSenha = {
+            email: email,
+            senha: senha
+          };
+
+          // Chamar função da API para validar usuário
+          var resultado = validarUsuario(objLoginSenha);
+
+          // Verificar resultado
+          if (resultado === true) {
+            // Redirecionar para página de mensagens
+            window.location.href = 'mensagens.html';
+          } else {
+            // Exibir mensagem de erro
+            $('#mensagemErro').text('E-mail e Senha inválidos').show();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
